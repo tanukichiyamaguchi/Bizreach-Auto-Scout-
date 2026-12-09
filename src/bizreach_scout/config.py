@@ -15,11 +15,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .models import ConsultantProfile
 
-# 文面生成のモデル（2026-11 運用者指示で Opus 5.5 → Sonnet 5.5）。GitHub の Variables などに
-# 以前のモデル名（Opus 系・旧 Sonnet）が残っていても方針が守られるよう、Opus 系・Sonnet 系の
-# 指定はこの値へ読み替える（haiku 等の指定はそのまま尊重する）。
+# 文面生成のモデル。2026-11 に一度 Sonnet 5.5 へ切り替えたが、反応率の低下が疑われたため
+# 2026-12 運用者指示で Opus 5.5 に戻した。GitHub の Variables などに以前のモデル名
+# （旧 Opus・Sonnet 系）が残っていても方針が守られるよう、Opus 系・Sonnet 系の指定は
+# この値へ読み替える（haiku 等の指定はそのまま尊重する）。
 # モデルを変えるときはこの定数だけを更新すれば、既定値・読み替え・doctor の表示が揃う。
-GENERATION_MODEL = "claude-sonnet-5-5"
+GENERATION_MODEL = "claude-opus-5-5"
 
 
 def normalize_model(model: str) -> str:
@@ -57,10 +58,10 @@ class Settings(BaseSettings):
     #     この値は「思考トークン数」ではなく単なる ON/OFF フラグとして扱う。
     thinking_budget_tokens: int = 8000
     # 思考の深さ/全体のトークン量: low | medium | high | xhigh | max（adaptive時に使用）。
-    # Sonnet 5.5 は medium だと本番で項目の書き漏れが続いた（2026-11-02: 5名中4名で
-    # 紹介文・本文の欠落。Opus 5.5 の medium は 10/30・11/01 の12名で0件）。Sonnet 5.5 の
-    # 既定でもある high を明示して送る。
-    thinking_effort: str = "high"
+    # Opus 5.5 で運用していた時期と同じ medium（Opus 5.5 の既定値でもあるが明示して送る）。
+    # Opus 5.5 の medium は 10/30・11/01 の12名で項目の書き漏れ0件。Sonnet 5.5 運用時は
+    # 書き漏れ対策で high にしていた。
+    thinking_effort: str = "medium"
 
     # 送信制御
     dry_run: bool = True

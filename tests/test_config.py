@@ -15,22 +15,24 @@ def test_scout_job_id_env_override(monkeypatch):
     assert scout_job_id() == "12345"
 
 
-# --- 生成モデル: Sonnet 5.5 に揃える ------------------------------------------
+# --- 生成モデル: Opus 5.5 に揃える --------------------------------------------
 
-def test_default_model_is_sonnet_5_5():
+def test_default_model_is_opus_5_5():
     from bizreach_scout.config import GENERATION_MODEL, Settings
-    assert GENERATION_MODEL == "claude-sonnet-5-5"
-    assert Settings().model == GENERATION_MODEL
+    assert GENERATION_MODEL == "claude-opus-5-5"
+    s = Settings()
+    assert s.model == GENERATION_MODEL
+    assert s.thinking_effort == "medium"
 
 
-def test_opus_and_older_sonnet_are_read_as_generation_model():
-    """文面生成は Sonnet 5.5 を使う方針（2026-11）。
+def test_sonnet_and_older_opus_are_read_as_generation_model():
+    """文面生成は Opus 5.5 を使う方針（2026-12 に Sonnet 5.5 から戻した）。
 
-    GitHub の Variables に以前の claude-opus-5-5 や旧 Sonnet が残っていても Sonnet 5.5 で動くこと。
+    GitHub の Variables に Sonnet 5.5 や旧 Opus が残っていても Opus 5.5 で動くこと。
     """
     from bizreach_scout.config import GENERATION_MODEL, Settings, normalize_model
-    for old in ("claude-opus-5-5", "claude-opus-5", "claude-opus-4-8", "claude-opus-4-1-20250805",
-                "claude-sonnet-5", "claude-sonnet-4-6"):
+    for old in ("claude-sonnet-5-5", "claude-sonnet-5", "claude-sonnet-4-6",
+                "claude-opus-5", "claude-opus-4-8", "claude-opus-4-1-20250805"):
         assert normalize_model(old) == GENERATION_MODEL
         assert Settings(model=old).model == GENERATION_MODEL
 
